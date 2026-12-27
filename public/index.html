@@ -17,7 +17,7 @@
     --g:#12a25a; --g-d:#0b7a42; --g-l:#e1f5ea; --g-m:#bfe8d1;
     --ink:#0d1f17; --mute:#66786f; --line:#e3ebe6; --bg:#e4f5ec; --white:#fff;
     --ease:cubic-bezier(.2,.8,.2,1);
-    --mapH:clamp(290px,46vh,460px);
+    --mapH:clamp(300px,52vh,520px);
     --font:"Plus Jakarta Sans","Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -130,7 +130,7 @@
   .hero:before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:var(--g);opacity:.9}
   .hero:after{content:"";position:absolute;right:30px;bottom:-60px;width:110px;height:110px;border-radius:50%;background:#0e5c37;opacity:.9}
   .hero > *{position:relative;z-index:1}
-  .hero small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9fd9ba}
+  .hero small{display:block;font-size:13.5px;font-weight:700;color:#9fd9ba}
   .hero .big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:4px 0 2px}
   .hero .save{font-size:13.5px;font-weight:600;color:#d5f1e2}
   .hero .save b{color:#fff;background:rgba(255,255,255,.16);border-radius:8px;padding:1px 7px}
@@ -146,7 +146,7 @@
   .badge{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;letter-spacing:-.02em;position:relative;flex:none}
   .badge svg{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;background:#fff;border-radius:50%;padding:2px;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
   .nm{display:flex;align-items:center;gap:7px;font-weight:800;font-size:16.5px;letter-spacing:-.01em}
-  .pill{font-size:10px;font-weight:800;letter-spacing:.06em;background:var(--g);color:#fff;border-radius:99px;padding:3px 8px;animation:popin .5s var(--ease) both}
+  .pill{font-size:11.5px;font-weight:700;background:var(--g);color:#fff;border-radius:99px;padding:3px 8px;animation:popin .5s var(--ease) both}
   @keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
   .sub{font-size:12.5px;color:var(--mute);font-weight:500;margin-top:1px}
   .amt{text-align:right}
@@ -171,7 +171,14 @@
   .money input::placeholder{font-weight:600;color:#9fb2a7}
   .note{font-size:12px;color:var(--mute);margin:14px 2px 0}
 
-  .recents h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:20px 2px 8px;font-weight:800}
+  .recents h2,.usual h2{font-size:16px;letter-spacing:-.01em;margin:22px 2px 6px;font-weight:800}
+  .usual p{margin:0 2px 8px;font-size:13px;color:#4f6158}
+  .usual ul{list-style:none;margin:0;padding:0}
+  .usual li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:700}
+  .usual li span{font-size:12.5px;font-weight:500;color:#4f6158}
+  .usual li b{font-size:17px;font-variant-numeric:tabular-nums}
+  .usual li.now{background:var(--g-l);margin:0 -8px;padding:10px;border-radius:12px;border-bottom-color:transparent}
+  .usual button{border:0;background:none;font:inherit;font-size:13px;color:#4f6158;text-decoration:underline;min-height:44px;padding:0 2px;cursor:pointer}
   .rec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;font:inherit;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
   .rec i{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--mute);flex:none}
   .rec i svg{width:17px;height:17px}
@@ -233,7 +240,6 @@
   <main class="sheet">
     <div class="grab"></div>
     <h1>Where are you headed?</h1>
-    <p class="lede">Search an address, use GPS, or tap the map. You get a rough estimate for every ride; type the real prices to confirm the cheapest.</p>
 
     <div class="trip">
       <div class="rail"><span class="d1"></span><span class="d2"></span></div>
@@ -266,6 +272,7 @@
     <section class="guide" id="guide"></section>
     <section class="hero" id="hero" aria-live="polite"></section>
     <div class="list" id="list"></div>
+    <section class="usual" id="usual"></section>
     <p class="note hidden" id="note">Prices marked ~ are rough estimates from your trip distance and time, not real quotes. Type or scan the real price from each app to get the true cheapest. Lyft is compared at the middle of its range. Waymo only serves part of the inner loop.</p>
 
     <section class="recents" id="recents"></section>
@@ -575,7 +582,7 @@
         const res = await fetch('/api/lyft?' + q);
         if (res.status === 501) state.lyftStatus = 'unconfigured';
         else if (!res.ok) state.lyftStatus = 'error';
-        else { state.lyft = await res.json(); state.lyftStatus = 'ok'; }
+        else { state.lyft = await res.json(); state.lyftStatus = 'ok'; const le = entry('lyft'); if (le && le.live) remember('lyft', le.price); }
       } catch { state.lyftStatus = 'error'; }
       say(state.lyftStatus === 'ok' ? '' : state.lyftStatus === 'unconfigured' ? 'Live Lyft pricing is off, so add its price below too.' : 'Could not reach Lyft pricing, so add its price below.', state.lyftStatus !== 'ok');
       render(); buzz(18);
@@ -607,8 +614,40 @@
     if (!out.length) { const re2 = /\b(\d{1,3}\.\d{2})\b/g; while ((m = re2.exec(text))) add(parseFloat(m[1])); }
     return out;
   }
+  /* ---- remembered prices: what this trip has cost before, by time of day ---- */
+  const BANDS = [['Morning', 5, 10, '5 to 10 AM'], ['Midday', 10, 15, '10 AM to 3 PM'], ['Afternoon', 15, 19, '3 to 7 PM'], ['Evening', 19, 23, '7 to 11 PM'], ['Late night', 23, 29, '11 PM to 5 AM']];
+  const bandOf = (at) => { const hr = new Date(at).getHours(), x = hr < 5 ? hr + 24 : hr; return BANDS.findIndex((b) => x >= b[1] && x < b[2]); };
+  const near = (a, p) => hav(a, [p.lat, p.lng]) < 400;
+  const tripLog = () => (state.from && state.to ? ls('wr_prices', []).filter((r) => r.tier === state.tier && near(r.a, state.from) && near(r.b, state.to)) : []);
+  function remember(id, price) {
+    if (!(state.from && state.to) || !(price > 0)) return;
+    const now = Date.now(), rec = { id, tier: state.tier, price: Math.round(price * 100) / 100, at: now, a: [state.from.lat, state.from.lng], b: [state.to.lat, state.to.lng] };
+    // Fixing a typo or comparing again within ten minutes replaces the last one.
+    const rest = ls('wr_prices', []).filter((r) => !(r.id === id && r.tier === rec.tier && now - r.at < 600000 && near(r.a, state.from) && near(r.b, state.to)));
+    lset('wr_prices', [...rest, rec].slice(-400));
+  }
+  function renderUsual() {
+    const el = $('usual'), log = state.searched ? tripLog() : [];
+    el.textContent = '';
+    if (!log.length) return;
+    const now = bandOf(Date.now()), ul = h('ul');
+    el.append(h('h2', null, 'What this trip has cost you'), h('p', null, `From ${log.length} price${log.length === 1 ? '' : 's'} you compared on this trip.`), ul);
+    BANDS.forEach((b, i) => {
+      const got = log.filter((r) => bandOf(r.at) === i); if (!got.length) return;
+      const avg = got.reduce((n, r) => n + r.price, 0) / got.length;
+      const by = ORDER.map((id) => { const p = got.filter((r) => r.id === id); return p.length ? { id, avg: p.reduce((n, r) => n + r.price, 0) / p.length } : null; }).filter(Boolean).sort((x, y) => x.avg - y.avg);
+      const li = h('li', i === now ? 'now' : ''), tx = h('div');
+      tx.append(h('div', null, b[0] + (i === now ? ' (now)' : '')), h('span', null, `${b[3]}. ${by.length > 1 ? `${SVC[by[0].id].name} was usually cheapest at ${money(by[0].avg)}` : `${SVC[by[0].id].name} only`}`));
+      li.append(tx, h('b', null, money(avg))); ul.append(li);
+    });
+    const clear = h('button', null, 'Forget prices for this trip'); clear.type = 'button';
+    clear.onclick = () => { const drop = new Set(tripLog().map((r) => r.id + r.at)); lset('wr_prices', ls('wr_prices', []).filter((r) => !drop.has(r.id + r.at))); renderUsual(); };
+    el.append(clear);
+  }
+
   function setManual(id, n, cands) {
     const t = state.tier;
+    if (n > 0) remember(id, n);
     if (n > 0) { state.manual[t][id] = n; state.times[t][id] = Date.now(); state.cands[t][id] = cands && cands.length > 1 ? cands : null; }
     else { delete state.manual[t][id]; delete state.times[t][id]; delete state.cands[t][id]; }
     state.first = false;
@@ -739,6 +778,7 @@
   }
 
   function render() {
+    renderUsual();
     const list = $('list'), hero = $('hero');
     if (!state.searched) { list.textContent = ''; hero.className = 'hero'; $('note').classList.add('hidden'); $('guide').className = 'guide'; renderDock(); return; }
     const tier = state.tier, LK = links(state.from, state.to);
@@ -775,7 +815,7 @@
       const badge = h('div', 'badge', s.letter); badge.style.background = s.color;
       if (id === 'lyft' && en && en.live) { const b = h('span'); b.innerHTML = SVG_BOLT; badge.appendChild(b.firstChild); }
       const info = h('div'); const nm = h('div', 'nm', tier === 'xl' && s.xl ? s.xl : s.name);
-      if (best && best.id === id) nm.appendChild(h('span', 'pill', en && en.est ? 'LIKELY' : 'CHEAPEST'));
+      if (best && best.id === id) nm.appendChild(h('span', 'pill', en && en.est ? 'Likely' : 'Cheapest'));
       const sub = h('div', 'sub');
       if (r.unavailable) sub.textContent = s.only;
       else if (r.loading) sub.textContent = 'Checking live price…';
@@ -784,7 +824,7 @@
         if (e.miles) bits.push(e.miles.toFixed(1) + ' mi'); if (e.seconds) bits.push(Math.round(e.seconds / 60) + ' min');
         if (e.surgePct && e.surgePct !== '0%') bits.push('Prime Time +' + e.surgePct);
         sub.textContent = bits.length ? 'Live · ' + bits.join(' · ') : 'Live estimate';
-      } else if (en && en.est) sub.textContent = 'Rough estimate · type the real price';
+      } else if (en && en.est) { const last = tripLog().filter((q) => q.id === id).pop(); sub.textContent = last ? `Rough estimate. It was ${money(last.price)} on ${new Date(last.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : 'Rough estimate. Type the real price'; }
       else if (en) {
         const m = ageMin(id), st = isStale(id);
         sub.textContent = m == null ? 'Price you entered' : 'Entered ' + agoText(m) + (st ? ' · may have changed' : '');
